@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrim Balancer</title>
+<meta name="description" content="Scrim Balancer — a free Discord bot for organizing League of Legends in-house custom games (scrims) in our community.">
+<style>
+  :root {
+    --bg: #0b1220; --panel: #121b2e; --line: #23314f; --text: #e6ebf5; --muted: #9aa7c0;
+    --accent: #c8aa6e; --ok: #4caf7d;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { --bg: #f5f7fb; --panel: #ffffff; --line: #dde3ee; --text: #1b2333; --muted: #5b6780; --accent: #9a7a3a; --ok: #2e8b57; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 16px 64px; }
+  header h1 { margin: 0; font-size: 2.2rem; letter-spacing: .5px; }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); margin: 8px 0 0; }
+  nav { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  nav a { color: var(--text); text-decoration: none; font-size: .9rem; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; background: var(--panel); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-top: 20px; }
+  h2 { margin: 0 0 10px; font-size: 1.2rem; color: var(--accent); }
+  .ko { color: var(--muted); font-size: .93rem; }
+  ul { margin: 8px 0 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .94rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code { background: rgba(127,127,127,.15); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; padding-left: 34px; position: relative; margin: 10px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #111; font-weight: 700; display: grid; place-items: center; font-size: .85rem; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+  .fact { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .fact b { display: block; color: var(--ok); }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 28px; line-height: 1.5; }
+  @media (max-width: 560px) { header h1 { font-size: 1.7rem; } section { padding: 18px 16px; } th:nth-child(3), td:nth-child(3) { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>⚔️ Scrim <span>Balancer</span></h1>
+    <p>A free Discord bot that organizes League of Legends 5v5 in-house custom games (scrims) for our community on the Korean server.<br>
+    <span class="ko">우리 커뮤니티의 리그 오브 레전드 내전(사용자 설정 5:5)을 운영하는 무료 디스코드 봇입니다.</span></p>
+    <nav><a href="#how">How it works</a><a href="#events">Our events</a><a href="#api">Riot API usage</a><a href="#privacy">Privacy</a><a href="#testing">For reviewers</a></nav>
+  </header>
+
+  <section>
+    <h2>About</h2>
+    <p>Scrim Balancer is a non-commercial bot used inside our own Discord community. It is completely free: no ads, no paid features,
+    no entry fees, no prizes and no betting of any kind. Members opt in by registering their Riot ID themselves (one Riot account can be linked to only one Discord user). The bot helps them run fair,
+    organized custom games: even teams, a lobby created by tournament code, and automatic result tracking.</p>
+    <div class="facts">
+      <div class="fact"><b>Free</b>No ads, fees or paid features</div>
+      <div class="fact"><b>Opt-in</b>Only members who register themselves</div>
+      <div class="fact"><b>No gambling</b>No bets, prizes or entry fees</div>
+      <div class="fact"><b>Delete anytime</b><code>/탈퇴</code> removes your data</div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How a scrim works</h2>
+    <ol class="steps">
+      <li><b>Register</b> — a member registers their Riot ID with a slash command (one Riot account per Discord user).</li>
+      <li><b>Gather &amp; pick positions</b> — 10 members join a lobby in Discord and choose positions.</li>
+      <li><b>Balance</b> — the bot splits them into two even teams using a private team-balancing score. The score starts from the member's
+        public ranked tier and only changes with results of our own custom games. It is used only to make fair teams. It is <i>not</i> an estimate of
+        Riot's hidden MMR, it is never shown as a ranking, and it is not an alternative to the official ranked ladder.</li>
+      <li><b>Play</b> — the bot creates one tournament code for that game, restricted to those 10 players, so everyone joins the same lobby with the agreed settings.</li>
+      <li><b>Record</b> — after the game, the bot reads that tournament code's result and records the winner and each player's champion, so nobody has to type results by hand.</li>
+    </ol>
+    <p>Our community leaderboard only counts wins in our own custom games. It does not rank skill and is unrelated to the official ranked system.</p>
+  </section>
+
+  <section id="events">
+    <h2>Our events (tournament codes)</h2>
+    <ul>
+      <li>We run regular in-house scrim sessions open to all registered members of our community (<b>[N]</b> registered members).
+        Each session is a series of 5v5 games, with teams re-balanced between games.</li>
+      <li>We create one tournament per session and one tournament code per game, only when the game is about to start. We never create codes in bulk.</li>
+      <li>There are <b>no entry fees, no prizes and no gambling</b>. Results are used only for team balancing and our community's game history.</li>
+      <li>Results are read by polling the tournament code (games by code + match data) once per minute while a game is in progress.
+        Requests follow the rate limits and <code>Retry-After</code>, and failed calls back off.</li>
+    </ul>
+  </section>
+
+  <section id="api">
+    <h2>Riot API usage</h2>
+    <table>
+      <tr><th>API</th><th>Purpose</th><th>When</th></tr>
+      <tr><td>ACCOUNT-V1</td><td>Resolve the Riot ID a member registers to a PUUID</td><td>Registration</td></tr>
+      <tr><td>LEAGUE-V4</td><td>Current ranked tier (displayed on the profile; starting point of the team-balancing score)</td><td>Registration, every 12 h</td></tr>
+      <tr><td>MATCH-V5</td><td>Most-played positions/champions from the member's last 10 ranked games; champions of our tournament-code games</td><td>Registration, after each scrim game</td></tr>
+      <tr><td>CHAMPION-MASTERY-V4</td><td>Top champions (fallback only)</td><td>Registration</td></tr>
+      <tr><td>SPECTATOR-V5</td><td>Show which lobby members (registered, opted-in) are currently in a game</td><td>When joining a lobby (cached 60 s)</td></tr>
+      <tr><td>LOL-STATUS-V4</td><td>Warn about maintenance/incidents before a scrim</td><td>Cached 5 min</td></tr>
+      <tr><td>TOURNAMENT-V5</td><td>One code per game for the 10 players; read the result of that code</td><td>Each scrim game</td></tr>
+    </table>
+    <p>All requests go through a client-side rate limiter that respects the key's limits and <code>Retry-After</code>. Lookups have per-user cooldowns.
+    We do not look up, track or analyze players who have not registered themselves.</p>
+  </section>
+
+  <section id="privacy">
+    <h2>Privacy</h2>
+    <ul>
+      <li><b>What we store:</b> Discord user ID, Riot ID / PUUID, ranked tier, main positions, top champions, and results of our own custom games.</li>
+      <li><b>Where:</b> only in the bot's database and its automatic backups (backups are kept for 14 days). Data is never sold or shared with third parties.</li>
+      <li><b>Delete your data:</b> type <code>/탈퇴</code> in Discord at any time. Your registration is deleted, your name and ID are removed from past game records,
+        and they disappear from backups within 14 days. Server administrators can also remove data for members who have left (<code>/유저삭제</code>).</li>
+      <li>We never ask for Riot account passwords or any login credentials.</li>
+    </ul>
+    <p class="ko">저장 정보: 디스코드 ID, Riot ID/PUUID, 랭크, 주 라인·챔피언, 내전 결과. 판매·외부 공유하지 않으며, <code>/탈퇴</code>로 언제든 삭제할 수 있습니다(백업에서도 14일 안에 삭제). 비밀번호 등 로그인 정보는 절대 요구하지 않습니다.</p>
+  </section>
+
+  <section id="testing">
+    <h2>For Riot reviewers</h2>
+    <p>The bot is fully working and in daily use. To test it, join our Discord server: <b>[Discord invite link]</b>.
+    Type <code>/도움말</code> for the full command guide. The main flow is <code>/등록</code> → <code>/모집</code> → position select → scoreboard → tournament code.</p>
+    <p>Contact: <b>[contact email]</b> (or the server administrator in Discord).</p>
+  </section>
+
+  <footer>
+    Scrim Balancer is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+  </footer>
+</main>
+</body>
+</html>
